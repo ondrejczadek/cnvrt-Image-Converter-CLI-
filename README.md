@@ -1,207 +1,136 @@
 # cnvrt — Image Converter (CLI)
 
-**cnvrt** is a small command-line tool for converting image files between common formats (JPG, PNG, BMP, GIF, etc.).  
-It is intended for local use, automation and learning. The tool converts either a comma‑separated list of filenames or `all` images in the current working folder and writes results into a `converted/` subfolder (original files are kept).
+**cnvrt** is a simple Python command-line tool for converting image files between common formats such as JPG, PNG, BMP, GIF, TIFF — and now also **RAW formats (ARW, NEF, CR2, etc.)** using the `rawpy` library.  
+It’s intended for local use, automation, and learning purposes.
 
-> **Use only on files you own or have permission to process.** The tool creates new files on disk.
+The tool converts either:
+
+- a comma-separated list of filenames, or
+- `all` supported images in the current working directory,  
+    and saves the converted files into a `converted/` subfolder (originals are kept).
+
+> ⚠️ **Use only on images you own or have permission to process.**  
+> The script creates new files on disk.
 
 ---
 
-## What it does (quick)
+## What it does
 
-- Convert a list of files or `all` supported images in the current folder.
-    
-- Supported formats (input): `.jpg`, `.jpeg`, `.png`, `.bmp`, `.gif` (case‑insensitive).
-    
-- Output format: any format supported by Pillow (specify with argument, e.g. `png`, `jpg`).
-    
-- Outputs are saved to `./converted/` (created if missing).
-    
-- Intended to be run from the folder that contains the images (or use absolute paths if you modify the script).
-    
+- Converts **individual files** or **all supported images** in the current folder.
+- Supports **common** and **RAW** formats for input:
+  - `.jpg`, `.jpeg`, `.png`, `.bmp`, `.gif`, `.tiff`, `.arw`, `.cr2`, `.nef`
+
+- Output formats: any format supported by Pillow (e.g. `png`, `jpg`, `tiff`, `bmp`, `gif`).
+- Converted files are saved in `./converted/` (created automatically).
+- Works directly from the folder that contains your images.
 
 ---
 
 ## Prerequisites
 
-- **Python 3.8+** installed and available as `python` in your PATH.
-    
-    - If `python` is not recognized, install Python from python.org and select _Add Python to PATH_, or use the full path to `python.exe` in the `.bat`.
-        
-- **Pillow** (PIL fork) installed:
-    
+### 1. Install Python
 
-```bash
-python -m pip install --upgrade pip 
-python -m pip install pillow
-```
+- **Python 3.8+** must be installed and available in PATH.  
+    If not, reinstall Python from [python.org](https://www.python.org/downloads/) and check _“Add Python to PATH”_ during installation.
 
-Recommended: create & activate a virtual environment before installing dependencies.
+### 2. Install dependencies
+
+`python -m pip install --upgrade pip python -m pip install pillow rawpy imageio`
+
+> `rawpy` is required for reading RAW formats like `.arw`, `.cr2`, `.nef`.  
+> `imageio` is used for writing processed RAW files.
 
 ---
 
-## Files (assumed already present)
+## 📂 File setup
 
-Place these files in the same folder (e.g. `C:\Users\you\tools\cnvrt\`):
+Place these files together, e.g.:
 
-- `cnvrt.py` — the Python script.
-    
-- `cnvrt.bat` — Windows launcher.
-    
+`C:\Users\<you>\tools\cnvrt\ │ ├── cnvrt.py └── cnvrt.bat`
 
-**Suggested `cnvrt.bat` content (works when `.bat` and `.py` are colocated):**
+**Suggested `cnvrt.bat` (Windows launcher):**
 
-```bat
-@echo off
-set script=%~n0.py
-python "%~dp0%script%" %*
-```
+`@echo off set script=%~n0.py python "%~dp0%script%" %*`
 
-`%~dp0` expands to the directory where the `.bat` is located; `%*` forwards all CLI arguments.
+This allows you to run the tool from anywhere using `cnvrt`.
 
 ---
 
 ## Usage / Syntax
 
-Run the tool from a command prompt. The script operates relative to the **current working directory** (cwd):
+`cnvrt <all | file1,file2,...> <format>`
 
-```php-template
-cnvrt <all | file1,file2,...> <format>
-```
+**Arguments:**
 
-- `<all>` — convert every supported image in the current folder.
-    
-- `file1,file2,...` — comma‑separated filenames (no spaces unless quoted).
-    
-- `<format>` — target format (e.g. `png`, `jpg`, `bmp`, `gif`).
-    
+- `<all>` — convert every supported image in the current folder
+- `file1,file2,...` — comma-separated filenames (no spaces unless quoted)
+- `<format>` — target format (e.g. `png`, `jpg`, `tiff`)
 
-### Examples
+**Examples:**
 
-From a folder that contains images:
-
-```bat
-cd D:\media\wallpapers cnvrt all png
-```
-
-Convert specific files:
-
-```bat
-cnvrt cat.jpg,dog.png bmp
-```
-
-If you keep `cnvrt.bat` in a folder that is included in PATH you can run `cnvrt` from any folder — the script will still use the _current working directory_ to look for files.
+`cnvrt all png cnvrt photo1.jpg,photo2.arw tiff cnvrt image.nef jpg`
 
 ---
 
-## Typical behavior
+## Behavior
 
-- The script creates a `converted/` folder inside the current folder and writes converted files there.
-    
-- Original filenames are preserved (only extension changes). E.g. `photo.JPG` → `converted/photo.png`.
-    
-- If a file is not found or is not a valid image, the script prints an error and continues.
-    
+- Converts supported image formats (RAW or standard).
+- RAW images (e.g. `.arw`) are processed using `rawpy` and saved as standard RGB images.
+- Outputs are stored in a `converted/` folder in the current directory.
+- Original filenames are preserved (only the extension changes).
+- Invalid or missing files are skipped with an error message.
 
 ---
 
 ## Troubleshooting
 
-**`'python' is not recognized`**
+**`OSError: cannot identify image file`**  
+→ The file is not a supported image or is corrupted.
 
-- Python is not in PATH. Either add Python to PATH or edit `cnvrt.bat` to call the full path, e.g.:
-    
-	```bat
-	"C:\Users\you\AppData\Local\Programs\Python\Python311\python.exe" "%~dp0cnvrt.py" %*
-	```
-    
+**`ModuleNotFoundError: No module named 'rawpy'`**  
+→ You need to install the dependencies:
 
-**`python: can't open file '...cnvrt.py': [Errno 2] No such file or directory`**
+`python -m pip install pillow rawpy imageio`
 
-- `.bat` expects `cnvrt.py` in the same directory as `.bat`. Put both files together or change the `.bat` to point to the real path, for example:
+**`'python' is not recognized`**  
+→ Python is not in PATH. Use the full path to `python.exe` in the `.bat` file, for example:
 
-	```bat
-	python "%~dp0subfolder\cnvrt.py" %*
-	```
-    
+`"C:\Users\<you>\AppData\Local\Programs\Python\Python312\python.exe" "%~dp0cnvrt.py" %*`
 
-**No files converted / `converted/` is empty**
-
-- Ensure you ran `cd` into the folder that contains the image files (the script uses the current working directory).
-    
-- Make sure image filenames have supported extensions (`.jpg`, `.jpeg`, `.png`, `.bmp`, `.gif`).
-    
-- Check printed error messages for invalid images or permission problems.
-    
-
-**Permission errors saving files**
-
-- Ensure you have write permission for the folder. Avoid running as Administrator unnecessarily.
-    
+**No files converted / empty `converted/` folder**  
+→ Make sure you’re in the correct directory (`cd` into the folder with the images) and the extensions match.
 
 ---
 
-## Extensions & options you can add
+## Possible extensions
 
-If you want to extend `cnvrt.py`, useful options to implement next:
+If you want to enhance `cnvrt.py`, consider adding:
 
-- `--quality N` for JPEG (`image.save(new_path, quality=N)`)
-    
-- `--resize WxH` to resize images before saving (`image.resize((W, H))`)
-    
-- `--overwrite` to replace originals (use with caution)
-    
-- Accept absolute paths (allow specifying files outside current folder)
-    
-- `--verbose` / logging mode
-    
-- Batch convert to multiple formats in one run
-    
+- `--quality N` for JPEG export (e.g. `image.save(..., quality=N)`)
+- `--resize WxH` to resize images before saving
+- `--overwrite` to replace originals instead of creating `converted/`
+- `--verbose` mode for detailed output
+- Support for absolute file paths
 
 ---
 
-## Security & license
+## License & disclaimer
 
-- This is an educational utility — do not use it to modify images you do not have rights to.
-    
+- Educational utility — do not use it to process files you do not own.
 - No warranty. Use at your own risk.
-    
-- You may license as you prefer (MIT is common for small tools).
-    
+- You may release under **MIT license** or similar open-source license.
 
 ---
 
-## Quick checklist to get started (copy/paste)
+## Quick start checklist
 
-1. Ensure `cnvrt.py` and `cnvrt.bat` are in the same folder (for example `C:\Users\<you>\tools\cnvrt\`).
-    
-2. Add that folder to **Windows PATH** (System → Environment Variables → Path → Edit → New → add folder).
-    
-3. Install Pillow:
-    
-    ```bat
-    python -m pip install pillow
-    ```
-    
-4. Open a **new** CMD window (important after PATH changes).
-    
+1. Copy `cnvrt.py` and `cnvrt.bat` into the same folder, e.g.  
+    `C:\Users\<you>\tools\cnvrt\`
+2. Add that folder to **PATH** (System → Environment Variables → Path → New → your folder).
+3. Install dependencies:
+    `python -m pip install pillow rawpy imageio`
+4. Open a new CMD window.
 5. Go to the folder with images:
-    ```bat
-    cd D:\media\wallpapers
-    ```
-    
+    `cd D:\media\photos`
 6. Run:
-    ```bat
-    cnvrt all png
-    ```
-    
-
----
-
-## If you want, I can also:
-
-- Paste a ready-to-use `cnvrt.py` (full script) again, or
-    
-- Create a single universal `.bat` launcher template to auto-run any `.py` tool from the same folder, or
-    
-- Add an example `--quality`/`--resize` implementation to the script. Which would you like next?
+    `cnvrt all png`
