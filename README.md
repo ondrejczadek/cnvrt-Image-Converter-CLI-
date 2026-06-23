@@ -9,7 +9,7 @@ The tool converts either:
 - `all` supported images in the current working directory,  
     and saves the converted files into a `converted/` subfolder (originals are kept).
 
-> ⚠️ **Use only on images you own or have permission to process.**  
+> **Use only on images you own or have permission to process.**  
 > The script creates new files on disk.
 
 ---
@@ -42,7 +42,7 @@ The tool converts either:
 
 ---
 
-## 📂 File setup
+## File setup
 
 Place these files together, e.g.:
 
